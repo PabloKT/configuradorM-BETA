@@ -1,1 +1,0 @@
-# configuradorM-BETA
