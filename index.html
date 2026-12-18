@@ -149,6 +149,7 @@ tr.np td{background:color-mix(in srgb,var(--ac) 7%,transparent)}.nt{font-size:9p
   <div class="vbar">
     <button class="btn" type="button" id="btnXray">See inside</button>
     <button class="btn eyeb" type="button" id="btnRoofVis" title="Show / hide the ceiling"><svg class="eye" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><line class="slash" x1="3" y1="3" x2="21" y2="21"/></svg><span>Ceiling</span></button>
+    <button class="btn eyeb" type="button" id="btnResetView" title="Back to the starting view of the 3D"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>Reset view</span></button>
   </div>
   <div class="toast" id="toast" role="status"></div>
   <div class="vinfo" id="vinfo"></div>
@@ -328,7 +329,7 @@ function draw(ELM){let h="";const CI=colInfo(),BG=[],SK={},GR=grp(),seen=new Set
  if(z&&(z.cu||z.t=="c"))h+=`<path d="${hz?wave(T[0]+1,y,T[2]-2,1):wave(x,T[1]+1,T[3]-2,0)}" fill="none" stroke="var(--tx)" stroke-width="1" stroke-opacity=".75" pointer-events="none"/>`;
  if(z&&!lost&&!z.two&&(z.t=="d"||z.t=="da")){const sw=(r.ds||{})[s.s+":"+s.i]||"IR";if(sw!="C"){const nn={t:[0,1],b:[0,-1],l:[1,0],r:[-1,0]}[s.s],rv=[-nn[1],nn[0]],cx=hz?x+M/2:x,cy=hz?y:y+M/2,hs=sw[1]=="R"?1:-1,Hx=cx+rv[0]*hs*M/2,Hy=cy+rv[1]*hs*M/2,u=[-rv[0]*hs,-rv[1]*hs],dn=sw[0]=="I"?1:-1,vv=[nn[0]*dn,nn[1]*dn],Fx=Hx+u[0]*M,Fy=Hy+u[1]*M,Tx=Hx+vv[0]*M,Ty=Hy+vv[1]*M,sf=(u[0]*vv[1]-u[1]*vv[0])>0?1:0;h+=`<path d="M${Hx} ${Hy}L${Tx} ${Ty}M${Fx} ${Fy}A${M} ${M} 0 0 ${sf} ${Tx} ${Ty}" fill="none" stroke="var(--mu)" stroke-dasharray="3 2" pointer-events="none"/>`;if(!ELM)BG.push(`<circle data-dsw="${n}:${s.s}:${s.i}" cx="${Tx}" cy="${Ty}" r="8" fill="var(--bg)" stroke="var(--mu)" stroke-width=".8" style="cursor:pointer"/><text x="${Tx}" y="${Ty+2}" text-anchor="middle" font-size="5.5" fill="var(--tx)" pointer-events="none">${{IR:"IDR",IL:"IDL",ER:"EDR",EL:"EDL"}[sw]}</text>`)}}if(!ELM&&v&&!lost&&v!="pbd"){slotBadge(r,s,v,BG);const gg=GR[s.k];if(gg&&conf(gg)&&!seen.has(s.k)){seen.add(s.k);const mx=hz?x+M/2:x,my=hz?y:y+M/2;BG.push(`<circle data-cf="${s.k}" cx="${mx}" cy="${my}" r="7" fill="#fff3cd" stroke="#c0392b" stroke-width="1.5" style="cursor:pointer"><title>Shared wall conflict: click to swap which room's panel is kept</title></circle><text x="${mx}" y="${my+3.2}" text-anchor="middle" font-size="9" font-weight="700" fill="#c0392b" pointer-events="none">!</text>`)}}});
  for(let i=0;i<=w;i++)for(let j=0;j<=hh;j++)if((i==0||j==0||i==w||j==hh)&&!cvAt(r,i,j,w,hh))h+=`<rect x="${X0+i*M-CH}" y="${Y0+j*M-CH}" width="${CW}" height="${CW}" fill="${CI.cor.has((r.x+i)+","+(r.y+j))||CI.nd.has((r.x+i)+","+(r.y+j))?"var(--tx)":"none"}" stroke="var(--tx)" stroke-dasharray="2 2" stroke-opacity="${CI.cor.has((r.x+i)+","+(r.y+j))||CI.nd.has((r.x+i)+","+(r.y+j))?0:.4}" pointer-events="none"/>`;
- if(r.mat)BG.push(bdg(X0+w*M/2,Y0+hh*M/2+(ELM?0:24),ceilNo(r)));if(showDim&&!ELM)dimsFor(r,BG);CR.forEach(([c],q)=>{const px=X0+(q%2?w:0)*M,py=Y0+(q>1?hh:0)*M,dx=q%2?1:-1,dy=q>1?1:-1,o=cok(r,c)?coEff(r,c):"",v=(r.cv||{})[c],sw=dx*dy>0?0:1,cx=px-dx*M,cy=py-dy*M;
+ if(r.mat)BG.push(bdg(X0+w*M/2,Y0+hh*M/2+(ELM?0:24),ceilNo(r)));if(!ELM){if(showDim)dimsFor(r,BG);else if(window.__pdfDims)window.__pdfDims(r,BG)}CR.forEach(([c],q)=>{const px=X0+(q%2?w:0)*M,py=Y0+(q>1?hh:0)*M,dx=q%2?1:-1,dy=q>1?1:-1,o=cok(r,c)?coEff(r,c):"",v=(r.cv||{})[c],sw=dx*dy>0?0:1,cx=px-dx*M,cy=py-dy*M;
  if(o)BG.push(bdg(...coBadge(o,px,py,dx,dy,v),(o=="R"&&v)?"9991":String({alu:o[0]=="R"?14:15,cedar:o[0]=="R"?16:17,pet:o[0]=="R"?18:19}[cmat(r,c)])));if(o)h+=coSvg(o,px,py,dx,dy,q,sw,v,"on");
  if(v)h+=`<path d="${cvArc(px,py,dx,dy,sw)}" fill="none" stroke="${v=="so"?"none":P[CVP[v]][4]}" stroke-width="${CW}" pointer-events="none"/><path d="${cvArc(px,py,dx,dy,sw)}" fill="none" stroke="var(--tx)" stroke-width="${v=="so"?3:1.5}" pointer-events="none"/>`;if(v&&(r.cvc||{})[c])h+=`<path d="${cvArc(px,py,dx,dy,sw)}" fill="none" stroke="#e0b4d0" stroke-width="3" stroke-dasharray="2 2" pointer-events="none"/>`;if(!ELM)h+=`<circle data-r="${n}" data-cor="${c}" cx="${px}" cy="${py}" r="11" fill="transparent"/>`;if(false&&!r.pb&&(br.startsWith("cv:")||(br.startsWith("co:")&&cok(r,c)))){const inn=br.startsWith("cv:"),sx=inn?(dx<0?px:px-M):(dx<0?px-M:px),sy=inn?(dy<0?py:py-M):(dy<0?py-M:py);BG.push(`<rect data-r="${n}" data-cor="${c}" x="${sx}" y="${sy}" width="${M}" height="${M}" fill="var(--ac)" fill-opacity=".1" stroke="var(--ac)" stroke-dasharray="4 3" style="cursor:copy"/>`)}})}}));
  h+=acc2D();h+=ctab2D(ELM); if(ELM)return{h,BG,vb:[x0,y0,x1,y1]};{const s0=slotOf(PSEL);if(s0){const x=s0.x*M,y=s0.y*M,T=s0.hz?[x+CH-4,y-CH-4,M-CW+8,CW+8]:[x-CH-4,y+CH-4,CW+8,M-CW+8];BG.push(`<rect x="${T[0]}" y="${T[1]}" width="${T[2]}" height="${T[3]}" fill="none" stroke="var(--bg)" stroke-width="5" pointer-events="none"/><rect x="${T[0]}" y="${T[1]}" width="${T[2]}" height="${T[3]}" fill="none" stroke="var(--accent)" stroke-width="2.2" pointer-events="none"/>`)}}h+=BG.join("")+`<g id="pvg" pointer-events="none"></g>`;const sv=$("#sv");sv.setAttribute("viewBox",`${x0*M} ${y0*M} ${(x1-x0)*M} ${(y1-y0)*M}`);sv.innerHTML=h;pvRedraw()}
@@ -1746,6 +1747,20 @@ const FINCAT={"pages":["data:image/webp;base64,UklGRsDvAABXRUJQVlA4ILTvAACQzwSdA
 .fcsw.on{border-color:#b4562f;box-shadow:0 0 0 2px #fff inset}.fcsw.on::after{content:"✓";position:absolute;right:4px;top:4px;width:18px;height:18px;border-radius:50%;background:#b4562f;color:#fff;font-size:12px;line-height:18px;text-align:center}
 .fcft{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 16px;border-top:1px solid var(--line);font-size:12px}.fcft b{font-weight:500;color:var(--mu)}
 @media (prefers-reduced-motion: reduce){.fcm{transition:none}}</style>`)}}
+
+
+/* 18/12/2026 (Emma): the Sales PDF always carries the overall dimensions of the pavilion on the 2D plan (like the panel letters),
+   even when «Dimensions» is off and they are not shown on screen. Only the overall ones (width on top, depth on the left), not panel by panel.
+   One room: same text as «Dimensions» (external · internal). Several rooms: the external size of the whole set. Drawn only while the PDF takes the plan. */
+window.__pdfDims=function(r,BG){if(!window.__pdfBadges||r!==R[0])return;
+ const np='pointer-events="none"',s=M/1085,E=a=>a*1085+85,I=a=>a*1000+(a-1)*85;
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;R.forEach(q=>{const[w,h]=dims(q);x0=Math.min(x0,q.x);y0=Math.min(y0,q.y);x1=Math.max(x1,q.x+w);y1=Math.max(y1,q.y+h)});
+ const w=x1-x0,h=y1-y0,X0=x0*M,Y0=y0*M,one=R.length==1,lab=n=>one?`${E(n)} ext · ${I(n)} int`:`${E(n)} mm`,
+  L=(a,b,c,d)=>`<path d="M${a} ${b}L${c} ${d}" stroke="var(--mu)" stroke-width=".7" ${np}/>`,
+  T=(x,y,tx,rot)=>`<text x="${x}" y="${y}" font-size="8" text-anchor="middle" fill="var(--mu)" ${rot?`transform="rotate(-90 ${x} ${y})"`:""} ${np}>${tx}</text>`,
+  ya=Y0-M*1.25,xa=X0-M*1.25,xl=X0-42.5*s,xr=X0+w*M+42.5*s,yt=Y0-42.5*s,yb=Y0+h*M+42.5*s;
+ BG.push(L(xl,ya,xr,ya)+L(xl,ya-4,xl,ya+4)+L(xr,ya-4,xr,ya+4)+T(X0+w*M/2,ya-3,lab(w))
+  +L(xa,yt,xa,yb)+L(xa-4,yt,xa+4,yt)+L(xa-4,yb,xa+4,yb)+T(xa-3,Y0+h*M/2,lab(h),1))};
 
 boot();
 
@@ -6354,6 +6369,7 @@ function roomWarnings(){ const out=[]; for(const id of ['F','R']){ const n=curre
 /* ================= VIEW BAR ================= */
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
 const bx=document.getElementById('btnXray'); bx.onclick=()=>{ xray=!xray; bx.classList.toggle('on',xray); hidden=new Set(['__']); updateHidden(); };
+/* 18/12 (Emma, Sales manual): Reset view = back to the starting view (same framing as when the plan changes) */ { const rv=document.getElementById('btnResetView'); if(rv) rv.onclick=()=>setView('persp'); }
 const br=document.getElementById('btnRoofVis'); br.onclick=()=>{ showRoof=!showRoof; br.classList.toggle('off',!showRoof); refreshMatrices(refs); buildHits(); };
 const bc=document.getElementById('btnCanopyVis'); if(bc){ bc.classList.add('on'); bc.onclick=()=>{ showCanopy=!showCanopy; bc.classList.toggle('on',showCanopy); refreshMatrices(refs); }; }
 
